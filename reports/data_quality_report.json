@@ -1,0 +1,102 @@
+{
+  "generated_at_utc": "2026-11-26T05:52:12.311074+00:00",
+  "data_transparency_notice": "Datasets are synthetic/simulated around Bengaluru anchor geography for research and simulation only. No live hospital or operational telemetry is claimed.",
+  "tables": [
+    {
+      "table_name": "road_nodes",
+      "raw_rows": 141,
+      "clean_rows": 141,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 0,
+      "notes": []
+    },
+    {
+      "table_name": "road_edges",
+      "raw_rows": 294,
+      "clean_rows": 294,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 0,
+      "notes": []
+    },
+    {
+      "table_name": "hospitals",
+      "raw_rows": 20,
+      "clean_rows": 20,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 0,
+      "notes": []
+    },
+    {
+      "table_name": "ambulances",
+      "raw_rows": 32,
+      "clean_rows": 32,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 3,
+      "notes": []
+    },
+    {
+      "table_name": "weather_conditions",
+      "raw_rows": 2160,
+      "clean_rows": 2160,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 0,
+      "notes": []
+    },
+    {
+      "table_name": "traffic_observations",
+      "raw_rows": 26000,
+      "clean_rows": 26000,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 0,
+      "notes": []
+    },
+    {
+      "table_name": "historical_demand",
+      "raw_rows": 10800,
+      "clean_rows": 10800,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 0,
+      "notes": []
+    },
+    {
+      "table_name": "emergency_incidents",
+      "raw_rows": 450,
+      "clean_rows": 450,
+      "duplicates_removed": 0,
+      "missing_values_imputed": 0,
+      "invalid_coords_removed": 0,
+      "outliers_clipped_or_flagged": 0,
+      "consistency_fixes": 0,
+      "notes": []
+    }
+  ],
+  "referential_integrity": {
+    "orphan_edge_source_nodes": 0,
+    "orphan_edge_target_nodes": 0,
+    "orphan_hospital_nodes": 0,
+    "orphan_ambulance_nodes": 0,
+    "orphan_incident_nodes": 0,
+    "all_references_valid": true
+  }
+}

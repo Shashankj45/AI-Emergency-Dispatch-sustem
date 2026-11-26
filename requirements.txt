@@ -1,0 +1,29 @@
+# Core Data Science & Machine Learning
+numpy==2.3.2
+pandas==2.3.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+scipy==1.18.1
+shap==0.54.1
+joblib==1.6.0
+pyarrow==26.0.1
+
+# Geospatial & Mapping
+networkx==3.7
+shapely==2.2.0
+folium==1.0.0
+streamlit-folium==0.28.0
+
+# Dashboard & Visualization
+streamlit==1.67.0
+plotly==7.1.0
+
+# Database, Config & Validation
+SQLAlchemy==2.1.9
+pydantic==2.14.4
+python-dotenv==1.2.4
+PyYAML==6.0.4
+requests==2.32.4
+
+# Testing
+pytest==9.2.0

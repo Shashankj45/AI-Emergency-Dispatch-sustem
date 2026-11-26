@@ -1,0 +1,168 @@
+{
+  "best_model_name": "Gradient Boosting",
+  "comparison": [
+    {
+      "model_name": "Gradient Boosting",
+      "mae": 0.0441,
+      "rmse": 0.0556,
+      "r2": 0.7853,
+      "tier_accuracy": 0.8117,
+      "tier_macro_f1": 0.7214,
+      "speed_mae_kmph": 2.2
+    },
+    {
+      "model_name": "XGBoost",
+      "mae": 0.0442,
+      "rmse": 0.0557,
+      "r2": 0.784,
+      "tier_accuracy": 0.8098,
+      "tier_macro_f1": 0.6587,
+      "speed_mae_kmph": 2.2
+    },
+    {
+      "model_name": "Random Forest",
+      "mae": 0.0472,
+      "rmse": 0.0594,
+      "r2": 0.7543,
+      "tier_accuracy": 0.7967,
+      "tier_macro_f1": 0.5385,
+      "speed_mae_kmph": 2.27
+    },
+    {
+      "model_name": "Linear Regression",
+      "mae": 0.047,
+      "rmse": 0.0595,
+      "r2": 0.7541,
+      "tier_accuracy": 0.7983,
+      "tier_macro_f1": 0.5989,
+      "speed_mae_kmph": 2.28
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "num__base_congestion",
+      "importance": 0.19951609747936144
+    },
+    {
+      "feature": "num__nearby_incident",
+      "importance": 0.15435280593941636
+    },
+    {
+      "feature": "num__weather_severity_score",
+      "importance": 0.14551173543341975
+    },
+    {
+      "feature": "num__precipitation_mm",
+      "importance": 0.13814090551442357
+    },
+    {
+      "feature": "num__hour",
+      "importance": 0.05663445450766431
+    },
+    {
+      "feature": "cat__zone_North",
+      "importance": 0.04191055385175059
+    },
+    {
+      "feature": "num__hour_sin",
+      "importance": 0.029770428804860978
+    },
+    {
+      "feature": "num__is_evening_peak",
+      "importance": 0.028610457480551
+    },
+    {
+      "feature": "cat__zone_West",
+      "importance": 0.028065772904464742
+    },
+    {
+      "feature": "num__visibility_km",
+      "importance": 0.026071681901161096
+    },
+    {
+      "feature": "cat__zone_East",
+      "importance": 0.024461678039874805
+    },
+    {
+      "feature": "cat__weather_condition_Clear",
+      "importance": 0.02433839297772364
+    },
+    {
+      "feature": "num__is_morning_peak",
+      "importance": 0.01893055714211337
+    },
+    {
+      "feature": "cat__weather_condition_Heavy Rain",
+      "importance": 0.008951026754676638
+    },
+    {
+      "feature": "num__road_capacity_index",
+      "importance": 0.008805683883785042
+    }
+  ],
+  "shap_summary": [
+    {
+      "feature": "num__base_congestion",
+      "mean_abs_shap": 0.031122031547150885
+    },
+    {
+      "feature": "num__hour",
+      "mean_abs_shap": 0.02523983268688701
+    },
+    {
+      "feature": "num__nearby_incident",
+      "mean_abs_shap": 0.018127992028401072
+    },
+    {
+      "feature": "cat__zone_North",
+      "mean_abs_shap": 0.016307813244146502
+    },
+    {
+      "feature": "num__weather_severity_score",
+      "mean_abs_shap": 0.015288355807093656
+    },
+    {
+      "feature": "num__precipitation_mm",
+      "mean_abs_shap": 0.011773567376558798
+    },
+    {
+      "feature": "cat__zone_West",
+      "mean_abs_shap": 0.01079554046663125
+    },
+    {
+      "feature": "cat__zone_East",
+      "mean_abs_shap": 0.009107317470516957
+    },
+    {
+      "feature": "cat__weather_condition_Clear",
+      "mean_abs_shap": 0.008538992835203789
+    },
+    {
+      "feature": "num__is_morning_peak",
+      "mean_abs_shap": 0.0076628382302123
+    },
+    {
+      "feature": "num__visibility_km",
+      "mean_abs_shap": 0.007317595821097716
+    },
+    {
+      "feature": "num__hour_sin",
+      "mean_abs_shap": 0.006019698491854497
+    },
+    {
+      "feature": "num__is_evening_peak",
+      "mean_abs_shap": 0.004923269106095416
+    },
+    {
+      "feature": "cat__zone_Central",
+      "mean_abs_shap": 0.0035762731402580127
+    },
+    {
+      "feature": "num__lanes",
+      "mean_abs_shap": 0.0030959653345256372
+    }
+  ],
+  "train_rows": 20800,
+  "test_rows": 5200,
+  "data_source_note": "Evaluated on synthetic Bengaluru traffic observations (chronological 80/20 split)."
+}

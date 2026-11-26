@@ -1,0 +1,13 @@
+.git/
+.venv/
+venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/*.log
+database/*.db
+models/*.joblib
+data/processed/*.parquet
+data/processed/*.csv
+data/synthetic/*.csv

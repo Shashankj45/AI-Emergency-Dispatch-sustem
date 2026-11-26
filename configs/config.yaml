@@ -1,0 +1,54 @@
+project:
+  name: "AI-Powered Emergency Mobility & Intelligent Ambulance Dispatch System — Bengaluru"
+  version: "1.0.0"
+  random_seed: 42
+  simulation_disclaimer: >
+    Research and simulation prototype only. Traffic, hospital capacity, demand,
+    and dispatch outcomes use synthetic/simulated data unless connected to verified
+    external feeds and must NOT be used for clinical or real-world emergency dispatch.
+
+geography:
+  city: "Bengaluru"
+  country: "India"
+  center_lat: 12.9716
+  center_lon: 77.5946
+  bounds:
+    lat_min: 12.80
+    lat_max: 13.16
+    lon_min: 77.44
+    lon_max: 77.79
+  zones:
+    - "Central"
+    - "East"
+    - "North"
+    - "South"
+    - "West"
+
+road_network:
+  grid_resolution_nodes: 220
+  speed_limits_kmph:
+    expressway: 70.0
+    arterial: 50.0
+    sub_arterial: 40.0
+    collector: 30.0
+    local: 22.0
+
+dispatch_weights:
+  travel_time: 0.45
+  congestion_penalty: 0.20
+  capability_match: 0.20
+  distance: 0.10
+  workload_balance: 0.05
+
+hospital_weights:
+  travel_time: 0.40
+  capability_match: 0.30
+  simulated_capacity: 0.20
+  distance: 0.10
+
+security:
+  max_upload_mb: 5
+  allowed_upload_extensions:
+    - ".csv"
+    - ".json"
+  max_incidents_per_simulation: 100
