@@ -120,6 +120,9 @@ def build_bengaluru_map(
             "traffic_aware": ("#2563eb", "Traffic-Aware Optimized (A*)", None),
             "traffic_aware_astar": ("#2563eb", "Traffic-Aware Optimized (A*)", None),
             "hospital_leg": ("#059669", "Incident -> Hospital Route (A*)", None),
+            "route_1": ("#2563eb", "Route 1: Recommended (Fastest Traffic-Aware)", None),
+            "route_2": ("#8b5cf6", "Route 2: Alternative Route", "6 4"),
+            "route_3": ("#6b7280", "Route 3: Alternative Route", "3 5"),
         }
         route_layer = folium.FeatureGroup(name="Recommended Routes", show=True)
         for key, res in routes.items():
@@ -129,10 +132,10 @@ def build_bengaluru_map(
             folium.PolyLine(
                 locations=res.coordinates,
                 color=color,
-                weight=5.5 if "traffic" in key or "hospital" in key else 3.5,
+                weight=6.0 if ("traffic" in key or "hospital" in key or key == "route_1") else 3.5,
                 opacity=0.9,
                 dash_array=dash,
-                tooltip=f"{label}: {res.total_distance_km:.2f} km | {res.estimated_time_min:.1f} min",
+                tooltip=f"{label}: {res.total_distance_km:.2f} km | {res.estimated_time_min:.1f} min (est.)",
             ).add_to(route_layer)
         route_layer.add_to(m)
 

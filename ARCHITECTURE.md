@@ -20,15 +20,14 @@ flowchart TD
     TrafficML --> Graph
     Graph --> Router["src/route_optimization/routing_engine.py (Dijkstra & A*)"]
     Router --> Dispatch["src/dispatch_optimization/allocator.py (Multi-Criteria + Hungarian)"]
-    Router --> Hospital["src/hospital_recommendation/recommender.py (Capability & Sim Capacity)"]
-    Dispatch --> Sim["src/simulation/scenario_engine.py (Baseline vs. Optimized)"]
-    Hospital --> Sim
+    Router --> Hospital["src/hospital_recommendation/recommender.py (Services + Sim Capacity)"]
+    Assess["src/assessment/emergency_assessor.py (Rule-Based Triage)"] --> Workflow["src/workflow/emergency_workflow.py (12-Step Mission Flow)"]
+    Dispatch --> Workflow
+    Router --> Workflow
+    Hospital --> Workflow
+    Workflow --> DB
 
-    Dispatch --> Explainer["src/evaluation/ollama_explainer.py (Optional Local Ollama)"]
-    Hospital --> Explainer
-    Sim --> Explainer
-
-    TrafficML --> UI["app.py + pages/*.py (9-Page Streamlit + Folium + Plotly)"]
+    TrafficML --> UI["app.py + pages/*.py (Public Dispatcher/Driver Roles + 10-Page Streamlit UI)"]
     DemandML --> UI
     Dispatch --> UI
     Hospital --> UI

@@ -77,3 +77,53 @@ def test_deterministic_explainer_fallback() -> None:
     assert res["source"] == "deterministic_engine"
     assert "Test" in res["explanation"]
     assert "simulated" in res["explanation"].lower()
+
+    route_res = generate_grounded_explanation(
+        "route",
+        {
+            "strategy_name": "Traffic-Aware Optimized (A*)",
+            "algorithm": "A*",
+            "distance_km": 4.2,
+            "estimated_travel_time_min": 9.5,
+            "congestion_label": "Moderate",
+            "traffic_congestion_pct": 42.0,
+            "comparison_note": "Faster than shortest route.",
+        },
+    )
+    assert route_res["source"] == "deterministic_engine"
+    assert "4.2 km" in route_res["explanation"]
+
+
+def test_ollama_explainer_live_mock_and_unreachable_fallback(monkeypatch) -> None:
+    from types import SimpleNamespace
+    import requests
+    from configs.settings import get_settings
+
+    mock_settings = SimpleNamespace(
+        ollama_enabled=True,
+        ollama_base_url="http://localhost:11434",
+        ollama_model="llama3.2",
+        ollama_timeout_seconds=5,
+    )
+    monkeypatch.setattr("src.evaluation.ollama_explainer.get_settings", lambda: mock_settings)
+
+    class _OkResp:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {"response": "- Unit AMB_01 selected based on 7.5 min ETA (simulated data)."}
+
+    monkeypatch.setattr(requests, "post", lambda *a, **kw: _OkResp())
+    live_res = generate_grounded_explanation("dispatch", {"ambulance_id": "AMB_01", "estimated_travel_min": 7.5})
+    assert live_res["source"] == "ollama:llama3.2"
+    assert "AMB_01" in live_res["explanation"]
+
+    def _raise_conn(*args, **kwargs):
+        raise requests.ConnectionError("Connection refused")
+
+    monkeypatch.setattr(requests, "post", _raise_conn)
+    fb_res = generate_grounded_explanation("dispatch", {"ambulance_id": "AMB_01", "estimated_travel_min": 7.5})
+    assert fb_res["source"] == "deterministic_engine_fallback"
+    assert "AMB_01" in fb_res["explanation"]
+    get_settings.cache_clear()

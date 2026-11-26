@@ -8,7 +8,34 @@ import streamlit as st
 from src.simulation.scenario_engine import ScenarioConfig, ScenarioSimulator
 from src.ui.shared import get_cached_datasets, get_road_network, render_simulation_banner
 
-st.title("Executive Overview — Bengaluru Emergency Mobility")
+st.title("🏠 Home Dashboard — Bengaluru Emergency Mobility AI")
+
+# --- About this app ---
+st.markdown("""
+<div class="page-intro-box" style="background:#eff6ff;color:#0f172a;border-left:5px solid #3b82f6;padding:1rem 1.2rem;border-radius:8px;margin-bottom:1rem;">
+<h4 style="margin:0 0 0.4rem 0;color:#0f172a;">What is this app?</h4>
+<p style="margin:0 0 0.5rem 0;color:#0f172a;">
+This is an <strong>AI-powered emergency response simulation platform</strong> built for Bengaluru, India.
+It uses machine learning, road network data, and smart optimization algorithms to explore how ambulances
+can reach patients faster — from dispatch to hospital handoff.
+</p>
+<h4 style="margin:0.6rem 0 0.4rem 0;color:#0f172a;">Why was it built?</h4>
+<p style="margin:0 0 0.5rem 0;color:#0f172a;">
+Every minute matters in an emergency. This system was built as a <strong>research prototype</strong>
+to demonstrate how AI and data science can help reduce ambulance response times, predict where
+emergencies are likely to happen, and recommend the right hospital — all in one place.
+</p>
+<h4 style="margin:0.6rem 0 0.4rem 0;color:#0f172a;">What does it offer?</h4>
+<p style="margin:0;color:#0f172a;">
+🚑 <strong>Dispatch</strong> the best ambulance &nbsp;|&nbsp;
+🗺️ <strong>Optimize</strong> the fastest route &nbsp;|&nbsp;
+🏥 <strong>Recommend</strong> the right hospital &nbsp;|&nbsp;
+📈 <strong>Predict</strong> emergency hotspots &nbsp;|&nbsp;
+🎮 <strong>Simulate</strong> emergency scenarios
+</p>
+</div>
+""", unsafe_allow_html=True)
+
 render_simulation_banner("All fleet counts, demand logs, and hospital capacities shown below are simulated.")
 
 ds = get_cached_datasets()
@@ -36,23 +63,24 @@ snapshot = sim.run(
     )
 )
 
+st.markdown("### 📊 System Snapshot at a Glance")
 col1, col2, col3, col4, col5 = st.columns(5)
-col1.metric("Available Ambulances", f"{avail_count} / {len(ambulances)}", f"{avail_count / len(ambulances):.0%} ready")
-col2.metric("Active Incidents (Sim)", f"{active_inc}", f"{len(incidents)} total logged")
+col1.metric("🚑 Ambulances Ready", f"{avail_count} / {len(ambulances)}", f"{avail_count / len(ambulances):.0%} available")
+col2.metric("🆘 Active Incidents", f"{active_inc}", f"{len(incidents)} total on record")
 col3.metric(
-    "Avg Optimized ETA (Sim)",
+    "⏱️ Avg AI Response Time",
     f"{snapshot.optimized_avg_response_min:.1f} min",
-    f"-{snapshot.avg_time_saved_min:.1f} min vs baseline",
+    f"{snapshot.avg_time_saved_min:.1f} min faster than standard",
 )
-col4.metric("12-Min SLA Rate (Sim)", f"{snapshot.optimized_sla_12min_pct:.0f}%", f"Baseline: {snapshot.baseline_sla_12min_pct:.0f}%")
-col5.metric("Simulated ER Beds", f"{sim_er_beds}", f"Across {len(hospitals)} hospitals")
+col4.metric("✅ Reached in 12 min", f"{snapshot.optimized_sla_12min_pct:.0f}%", f"Standard: {snapshot.baseline_sla_12min_pct:.0f}%")
+col5.metric("🏥 ER Beds Available", f"{sim_er_beds}", f"Across {len(hospitals)} hospitals")
 
 st.divider()
-
+st.markdown("### 📊 Charts & Trends")
 c1, c2 = st.columns(2)
 
 with c1:
-    st.subheader("Hourly Emergency Demand Profile by Zone (Simulated History)")
+    st.subheader("🕐 When Do Emergencies Happen? (By Hour & Zone)")
     hourly_zone = demand.groupby(["hour", "zone"], as_index=False)["incident_count"].mean()
     fig_demand = px.line(
         hourly_zone,
@@ -66,7 +94,7 @@ with c1:
     st.plotly_chart(fig_demand, use_container_width=True)
 
 with c2:
-    st.subheader("Ambulance Fleet Availability & Unit Mix by Zone")
+    st.subheader("🚑 How Many Ambulances Are Ready in Each Area?")
     fleet_summary = ambulances.groupby(["zone", "status"], as_index=False)["ambulance_id"].count()
     fleet_summary = fleet_summary.rename(columns={"ambulance_id": "count"})
     fig_fleet = px.bar(
@@ -83,7 +111,7 @@ with c2:
 
 c3, c4 = st.columns(2)
 with c3:
-    st.subheader("Geographic Incident Hotspots (Bengaluru Zones)")
+    st.subheader("🔥 Where Are Emergencies Clustering? (Hotspots)")
     zone_counts = (
         incidents.groupby(["zone", "emergency_type"], as_index=False)["incident_id"]
         .count()
@@ -100,7 +128,7 @@ with c3:
     st.plotly_chart(fig_hot, use_container_width=True)
 
 with c4:
-    st.subheader("Simulated Baseline vs. Optimized Response Distribution")
+    st.subheader("⏱️ Standard vs AI-Optimized Response Times")
     comp_melt = snapshot.per_incident_df[["incident_id", "baseline_response_min", "optimized_response_min"]].melt(
         id_vars="incident_id",
         var_name="Strategy",

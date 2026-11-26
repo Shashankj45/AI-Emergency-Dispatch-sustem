@@ -35,6 +35,47 @@ VALID_WEATHER_CONDITIONS = frozenset(
 
 VALID_PRIORITIES = frozenset({1, 2, 3})
 
+VALID_ASSESSMENT_CATEGORIES = frozenset(
+    {
+        "Road accident",
+        "Cardiac emergency",
+        "Stroke symptoms",
+        "Breathing difficulty",
+        "Severe bleeding",
+        "Burns",
+        "Unconsciousness",
+        "Other medical emergency",
+    }
+)
+
+VALID_JOURNEY_STATUSES = (
+    "Reported",
+    "Dispatched",
+    "En Route to Scene",
+    "On Scene",
+    "Transporting to Hospital",
+    "Completed",
+    "Cancelled",
+)
+
+VALID_ROLES = frozenset({"Dispatcher", "Driver"})
+
+
+def sanitize_text_field(value: str, field_name: str, max_length: int = 240, allow_empty: bool = True) -> str:
+    """Validate and sanitize free-text input by stripping control characters and enforcing length."""
+    if value is None:
+        if allow_empty:
+            return ""
+        raise ValidationError(f"{field_name} cannot be empty.")
+    if not isinstance(value, str):
+        raise ValidationError(f"{field_name} must be text.")
+    cleaned = "".join(ch for ch in value if ch >= " " or ch in "\n\t").strip()
+    if not allow_empty and not cleaned:
+        raise ValidationError(f"{field_name} cannot be empty.")
+    if len(cleaned) > max_length:
+        raise ValidationError(f"{field_name} exceeds maximum length of {max_length} characters.")
+    return cleaned
+
 
 def validate_finite_number(value: float, name: str, min_val: float, max_val: float) -> float:
     """Validate that value is a finite number within [min_val, max_val]."""

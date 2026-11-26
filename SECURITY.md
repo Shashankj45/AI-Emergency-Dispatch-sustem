@@ -23,5 +23,9 @@
    - Synthetic datasets contain zero personally identifiable patient names, phone numbers, or national IDs.
    - Optional local Ollama integration (`src/evaluation/ollama_explainer.py`) is off by default (`OLLAMA_ENABLED=false`), bounded by `OLLAMA_TIMEOUT_SECONDS`, and strictly read-only with respect to optimization outputs.
 
-5. **Container Hardening (`Dockerfile`)**
+5. **Public Role Identification Disclaimer (`app.py`)**
+   - The landing page provides public role selection (**Continue as Dispatcher** / **Continue as Driver**) backed solely by Streamlit `session_state` with zero authentication, accounts, passwords, or personal data collection.
+   - **Important:** Role identification is strictly for demonstration workflow separation and is **not** secure access control. Do not expose real patient PII or privileged administrative endpoints on a public deployment without proper external identity controls.
+
+6. **Container Hardening (`Dockerfile`)**
    - Runs as a dedicated non-root user (`appuser`) inside `python:3.12-slim` with a built-in `/_stcore/health` check.

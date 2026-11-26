@@ -30,6 +30,15 @@ def apply_custom_theme() -> None:
             font-size: 0.9rem;
             color: #7c2d12;
         }
+        .page-intro-box,
+        .page-intro-box h4,
+        .page-intro-box p,
+        .page-intro-box li,
+        .page-intro-box ol,
+        .page-intro-box strong,
+        .page-intro-box em {
+            color: #0f172a !important;
+        }
         .metric-card {
             background: #f8fafc;
             border: 1px solid #e2e8f0;

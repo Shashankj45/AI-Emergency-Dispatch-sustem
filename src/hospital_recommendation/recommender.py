@@ -8,10 +8,12 @@ from typing import List, Optional
 import pandas as pd
 
 from configs.settings import HospitalWeights, get_settings
+from src.assessment.emergency_assessor import map_category_to_emergency_type
 from src.route_optimization.road_network import BengaluruRoadNetwork
 from src.route_optimization.routing_engine import RouteOptimizer, RouteResult
 from src.utils.geo import haversine_km
 from src.utils.validators import (
+    VALID_ASSESSMENT_CATEGORIES,
     VALID_EMERGENCY_TYPES,
     validate_bengaluru_coordinates,
     validate_choice,
@@ -44,6 +46,11 @@ class HospitalRecommendation:
     route_result: RouteResult
     explanation: str
     disclaimer: str
+    address: str = ""
+    relevant_services: tuple[str, ...] = ()
+    confirmation_required_notice: str = (
+        "Hospital selection must be confirmed by authorized dispatch or medical control personnel."
+    )
 
 
 class HospitalRecommender:
@@ -96,7 +103,9 @@ class HospitalRecommender:
     ) -> List[HospitalRecommendation]:
         """Return top-k ranked hospitals for transporting a patient from the incident location."""
         lat, lon = validate_bengaluru_coordinates(incident_lat, incident_lon)
-        etype = validate_choice(emergency_type, VALID_EMERGENCY_TYPES, "Emergency type")
+        allowed_types = VALID_EMERGENCY_TYPES | VALID_ASSESSMENT_CATEGORIES
+        raw_etype = validate_choice(emergency_type, allowed_types, "Emergency type")
+        etype = map_category_to_emergency_type(raw_etype)
         prio = validate_priority(priority)
 
         inc_node, inc_snap_km = self.network.snap_to_node(lat, lon)
@@ -154,10 +163,27 @@ class HospitalRecommender:
                 + w.distance * (item["road_km"] / max_dist)
             )
             score_100 = round(max(0.0, min(100.0, (1.0 - cost) * 100.0)), 1)
+            services: List[str] = ["Emergency Department"]
+            if int(row.trauma_level) == 1:
+                services.extend(["Level-1 Trauma Care", "Surgical Facilities"])
+            elif int(row.trauma_level) == 2:
+                services.append("Trauma & Surgical Care")
+            if bool(row.has_cardiac):
+                services.append("Cardiac Care")
+            if bool(row.has_stroke):
+                services.append("Stroke / Neurology")
+            if bool(row.has_burn):
+                services.append("Burn Care")
+            if bool(row.has_maternity):
+                services.append("Maternity / Obstetric")
+            if int(row.total_icu_beds) > 0:
+                services.append("ICU Facilities")
+
             explanation = (
                 f"Estimated {item['travel_min']:.1f} min ({item['road_km']:.2f} km road path); "
-                f"capability match {item['cap_match']:.0%} for P{prio} {etype} (Trauma Level {row.trauma_level}); "
-                f"simulated capacity: {row.simulated_available_er_beds} ER / {row.simulated_available_icu_beds} ICU beds."
+                f"capability match {item['cap_match']:.0%} for P{prio} {raw_etype} (Trauma Level {row.trauma_level}); "
+                f"services: {', '.join(services[:4])}; "
+                f"simulated capacity: {row.simulated_available_er_beds} ER / {row.simulated_available_icu_beds} ICU beds (confirm before transport)."
             )
             recs.append(
                 HospitalRecommendation(
@@ -182,6 +208,8 @@ class HospitalRecommender:
                     route_result=item["route"],
                     explanation=explanation,
                     disclaimer=self.CLINICAL_DISCLAIMER,
+                    address=f"{row.area}, {row.zone} Zone, Bengaluru, Karnataka",
+                    relevant_services=tuple(services),
                 )
             )
 

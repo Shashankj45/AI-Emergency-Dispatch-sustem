@@ -79,6 +79,13 @@ def _deterministic_explanation(topic: str, ctx: Dict[str, Any]) -> str:
             f"Simulated availability: {ctx.get('simulated_available_er_beds')} ER / "
             f"{ctx.get('simulated_available_icu_beds')} ICU beds. {ctx.get('disclaimer', '')}"
         )
+    if topic == "route":
+        return (
+            f"Recommended **{ctx.get('strategy_name')}** (`{ctx.get('algorithm')}`): "
+            f"**{ctx.get('distance_km')} km**, estimated **{ctx.get('estimated_travel_time_min')} min** "
+            f"under **{ctx.get('congestion_label')}** simulated traffic ({ctx.get('traffic_congestion_pct')}%). "
+            f"{ctx.get('comparison_note', 'Selected for lowest estimated traffic-adjusted travel time.')}"
+        )
     if topic == "simulation":
         return (
             f"Simulated scenario **{ctx.get('scenario_name')}** across {ctx.get('num_incidents')} incidents: "

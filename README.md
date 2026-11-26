@@ -12,9 +12,11 @@ This platform integrates:
 - **Reproducible ETL & Data Quality Pipeline** covering 8 interconnected Bengaluru datasets across Central, East, North, South, and West zones.
 - **Machine Learning Models** for road segment traffic congestion prediction and hourly zone-level emergency demand forecasting, with SHAP explainability.
 - **Geospatial Road Network & Routing Engine** (`NetworkX` + `cKDTree` + `Shapely`) supporting **Dijkstra's algorithm** and **A* search** across shortest-distance, fastest-static, and traffic-aware modes, including dynamic road closures.
-- **Multi-Criteria Ambulance Dispatch & Hospital Recommendation Engines** preventing double-assignment via Hungarian global optimization (`scipy.optimize.linear_sum_assignment`).
-- **Scenario Simulation Engine** quantifying before-and-after performance across traffic surges, road closures, fleet reductions, and positioning strategies.
-- **9-Page Interactive Streamlit Dashboard** powered by Folium and Plotly, with optional local-only Ollama explanation support (zero paid APIs).
+- **Multi-Criteria Ambulance Dispatch & Hospital Recommendation Engines** preventing double-assignment via Hungarian global optimization (`scipy.optimize.linear_sum_assignment`) and SQLite transactional mission locks.
+- **Structured Emergency Assessment & Integrated 12-Step Workflow** (`src/assessment/`, `src/workflow/`) performing non-diagnostic rule-based urgency categorization (incomplete/`Unknown` caller details never delay dispatch).
+- **Top-Three Route Optimization & Ambulance Driver Assistance** (`pages/driver_assistance.py`) with manual start/destination entry (landmark search, manual coordinates, or Bengaluru map clicks — no browser GPS) and up to 3 valid traffic-aware routes (never inventing routes when closures restrict paths).
+- **Public Role Identification Landing Page** (`Continue as Dispatcher` / `Continue as Driver`) with no login, registration, passwords, or personal data collection (explicitly for demonstration purposes only, not secure access control).
+- **10-Page Interactive Streamlit Dashboard** powered by Folium and Plotly, with optional local-only Ollama explanation support (zero paid APIs).
 
 ---
 
@@ -22,14 +24,15 @@ This platform integrates:
 
 | Module | Path | Purpose |
 | :--- | :--- | :--- |
-| Config & Security | `configs/settings.py`, `src/utils/validators.py` | Env-backed settings, Bengaluru coordinate bounds, upload & path guards |
+| Config & Validation | `configs/settings.py`, `src/utils/validators.py` | Env-backed settings, Bengaluru coordinate bounds, input sanitization |
 | Data Ingestion & ETL | `src/data_ingestion/`, `src/data_processing/` | Synthetic Bengaluru dataset generator, cleaning, quality JSON report |
-| Persistence | `database/schema.py` | SQLAlchemy ORM & parameterized queries (`emergency_mobility.db`) |
-| Geospatial & Routing | `src/route_optimization/` | 141-node / 294-edge Bengaluru graph, Dijkstra, A*, Folium map builder |
+| Persistence | `database/schema.py` | SQLAlchemy ORM, mission transactions, parameterized queries (`emergency_mobility.db`) |
+| Emergency Assessment & Workflow | `src/assessment/`, `src/workflow/` | Rule-based non-diagnostic categorization + integrated 12-step dispatch workflow |
+| Geospatial & Routing | `src/route_optimization/` | 141-node / 294-edge Bengaluru graph, Dijkstra, A*, Top-3 valid routes, Folium maps |
 | ML Models | `src/traffic_prediction/`, `src/demand_forecasting/` | Multi-model training, chronological holdout evaluation, SHAP values |
-| Optimization | `src/dispatch_optimization/`, `src/hospital_recommendation/` | Multi-criteria ambulance ranking, Hungarian matching, hospital ranking |
+| Optimization | `src/dispatch_optimization/`, `src/hospital_recommendation/` | Multi-criteria ambulance ranking, Hungarian matching, hospital service matching |
 | Simulation & Explainer | `src/simulation/`, `src/evaluation/` | Stress-test simulator + optional local Ollama grounded explainer |
-| Dashboard | `app.py`, `pages/*.py` | 9-page interactive Streamlit application |
+| Dashboard | `app.py`, `pages/*.py` | Public 2-role landing page (`Dispatcher` / `Driver`) + 10-page Streamlit UI |
 
 ---
 
