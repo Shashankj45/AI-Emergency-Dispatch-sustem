@@ -1,4 +1,4 @@
-"""Page 4: Traffic Congestion Prediction — ML speed/congestion forecasts and model metrics."""
+"""Page 5: Traffic Congestion Prediction — ML speed/congestion forecasts and model benchmarks."""
 
 from __future__ import annotations
 
@@ -14,21 +14,11 @@ from src.ui.shared import (
 )
 from src.utils.validators import VALID_WEATHER_CONDITIONS
 
-st.title("🚦 Traffic Conditions — Bengaluru Road Network")
-
-st.markdown("""
-<div class="page-intro-box" style="background:#fefce8;color:#0f172a;border-left:5px solid #ca8a04;padding:0.9rem 1.2rem;border-radius:8px;margin-bottom:0.8rem;">
-<strong>What is this page?</strong><br>
-This page uses a machine learning model to predict how congested Bengaluru roads are right now — based on
-the time of day, day of the week, and weather conditions.
-<br><br>
-<strong>Why does it matter?</strong> High traffic = slower ambulances. The AI uses these predictions to pick
-routes that avoid congested roads, even if they're slightly longer.
-<br><br>
-<strong>How to use it:</strong> Change the time and weather conditions at the top to see how traffic shifts.
-</div>
-""", unsafe_allow_html=True)
-
+st.title("Traffic Congestion & Speed Prediction")
+st.caption(
+    "Segment-level congestion and travel-speed estimation conditioned on time of day, road hierarchy, "
+    "weather conditions, and nearby incidents."
+)
 render_simulation_banner("Predictions are trained and evaluated on synthetic Bengaluru road traffic observations.")
 
 ds = get_cached_datasets()
@@ -36,12 +26,11 @@ bundle = get_traffic_bundle()
 predictor = get_traffic_predictor()
 
 c1, c2, c3, c4 = st.columns(4)
-hour = c1.slider("🕐 Hour of Day", 0, 23, 18)
-day_name = c2.selectbox("📅 Day", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], index=4)
+hour = c1.slider("Hour of Day", 0, 23, 18)
+day_name = c2.selectbox("Day of Week", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], index=4)
 dow = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].index(day_name)
-weather = c3.selectbox("🌦️ Weather", sorted(VALID_WEATHER_CONDITIONS), index=0)
-inc_zone_flag = c4.checkbox("🚨 Simulate a Nearby Incident", value=False,
-                              help="Nearby incidents make arterial roads even more congested")
+weather = c3.selectbox("Weather Condition", sorted(VALID_WEATHER_CONDITIONS), index=0)
+inc_zone_flag = c4.checkbox("Simulate Nearby Incident (Arterials)", value=False)
 
 precip = {"Clear": 0.0, "Cloudy": 0.0, "Mist/Fog": 0.0, "Light Rain": 4.5, "Heavy Rain": 16.0}[weather]
 vis = {"Clear": 10.5, "Cloudy": 8.5, "Mist/Fog": 2.8, "Light Rain": 5.5, "Heavy Rain": 2.4}[weather]
@@ -62,15 +51,14 @@ preds_df = predictor.predict_edges(
 )
 
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("🤖 AI Model Used", bundle["best_model_name"])
-k2.metric("📊 Average Congestion", f"{preds_df['predicted_congestion'].mean():.1%}")
-k3.metric("🚗 Average Road Speed", f"{preds_df['estimated_speed_kmph'].mean():.1f} km/h")
-k4.metric("🔴 High / Severe Roads", f"{int(preds_df['predicted_category'].isin(['High', 'Severe']).sum())} / {len(preds_df)}")
+k1.metric("Selected Model", bundle["best_model_name"])
+k2.metric("Mean Congestion", f"{preds_df['predicted_congestion'].mean():.1%}")
+k3.metric("Mean Estimated Speed", f"{preds_df['estimated_speed_kmph'].mean():.1f} km/h")
+k4.metric("High / Severe Segments", f"{int(preds_df['predicted_category'].isin(['High', 'Severe']).sum())} / {len(preds_df)}")
 
 col_a, col_b = st.columns(2)
 with col_a:
-    st.subheader("🚗 Speed by Road Type")
-    st.caption("Expressways move fastest; local lanes are slowest. How does this change with rain?")
+    st.subheader("Estimated Speed Distribution by Road Type")
     fig_speed = px.box(
         preds_df,
         x="road_type",
@@ -82,8 +70,7 @@ with col_a:
     st.plotly_chart(fig_speed, use_container_width=True)
 
 with col_b:
-    st.subheader("🗺️ Congestion Levels by Zone")
-    st.caption("Green = free flowing. Yellow = moderate. Orange = heavy. Red = severe.")
+    st.subheader("Predicted Congestion Tier by Zone")
     fig_zone = px.histogram(
         preds_df,
         x="zone",
@@ -95,14 +82,11 @@ with col_b:
     fig_zone.update_layout(height=360)
     st.plotly_chart(fig_zone, use_container_width=True)
 
-st.subheader("🔴 Most Congested Roads Right Now")
-st.caption("These are the 15 road segments with the highest predicted congestion. Ambulances will route around these.")
-
+st.subheader("Top 15 Most Congested Road Corridors (Predicted)")
 top_congested = preds_df.sort_values("predicted_congestion", ascending=False).head(15)[
     ["road_name", "zone", "road_type", "length_km", "predicted_congestion", "predicted_category", "estimated_speed_kmph", "expected_travel_time_min"]
 ]
 st.dataframe(top_congested, use_container_width=True, hide_index=True)
 
-with st.expander("📊 Advanced: AI Model Comparison (Technical Details)"):
-    st.caption("How different ML models compare on predicting road congestion. Best model is selected automatically.")
+with st.expander("Model Benchmark Comparison (Chronological Holdout)"):
     st.dataframe(pd.DataFrame(bundle["comparison"]), use_container_width=True, hide_index=True)

@@ -38,24 +38,14 @@ from src.workflow.emergency_workflow import (
     list_missions,
 )
 
-st.title("🚑 Intelligent Ambulance Dispatch & Incident Management")
-
-st.markdown(
-    """
-<div class="page-intro-box" style="background:#fef9c3;color:#0f172a;border-left:5px solid #ca8a04;padding:0.9rem 1.2rem;border-radius:8px;margin-bottom:0.8rem;">
-<strong>What is this page?</strong><br>
-Report emergencies with structured, non-diagnostic assessment, dispatch the best available ambulance
-using traffic-aware routing &amp; capability matching, recommend suitable hospitals, and monitor active missions.
-<br><br>
-<strong>Safety Rule:</strong> Incomplete or <em>Unknown</em> caller information never delays ambulance dispatch.
-</div>
-""",
-    unsafe_allow_html=True,
+st.title("Intelligent Ambulance Dispatch & Incident Management")
+st.caption(
+    "Structured emergency categorization, multi-criteria unit ranking, Hungarian multi-incident allocation, "
+    "hospital matching, and active mission monitoring. Incomplete caller data never delays dispatch."
 )
-
 render_simulation_banner(
-    "Public Dispatcher role view (demonstration only — not secure access control). "
-    "Fleet availability, traffic, and hospital capacities are simulated."
+    "Dispatcher workspace (demonstration role switch only, not access control). "
+    "Fleet status, traffic weights, and hospital capacities are simulated."
 )
 
 ds = get_cached_datasets()
@@ -71,38 +61,35 @@ landmark_keys = list(landmark_map.keys())
 
 tab_workflow, tab_single, tab_multi, tab_monitor = st.tabs(
     [
-        "🆘 Report & Dispatch Mission",
-        "⚡ Quick Single-Incident Preview",
-        "🚨 Multi-Incident Global Optimization",
-        "📡 Dispatch Monitoring & Fleet",
+        "Report & Dispatch Mission",
+        "Single-Incident Ranking",
+        "Multi-Incident Global Allocation",
+        "Dispatch Monitoring & Fleet",
     ]
 )
 
-# =====================================================================
-# TAB 1: Integrated Emergency Assessment + Dispatch + Hospital Workflow
-# =====================================================================
 with tab_workflow:
-    st.subheader("1. 📝 Structured Emergency Assessment & Location Entry")
+    st.subheader("Structured Emergency Assessment & Dispatch")
     left_w, right_w = st.columns([1.15, 1.35])
 
     with left_w:
         loc_mode = st.radio(
-            "Emergency Location Method",
+            "Location Input Method",
             ["Select Bengaluru Landmark", "Enter Custom Coordinates"],
             horizontal=True,
             key="wf_loc_mode",
         )
         if loc_mode == "Select Bengaluru Landmark":
-            chosen_lm = st.selectbox("Emergency Area / Landmark", landmark_keys, index=min(42, len(landmark_keys) - 1), key="wf_lm")
+            chosen_lm = st.selectbox("Emergency Location", landmark_keys, index=min(42, len(landmark_keys) - 1), key="wf_lm")
             wf_lat, wf_lon, wf_label = landmark_map[chosen_lm]
         else:
             wf_label = st.text_input("Location Description", value="Custom Bengaluru Location", key="wf_lbl")
-            wf_lat = st.number_input("Latitude (12.80–13.16)", value=12.9352, format="%.5f", key="wf_lat")
-            wf_lon = st.number_input("Longitude (77.44–77.79)", value=77.6245, format="%.5f", key="wf_lon")
+            wf_lat = st.number_input("Latitude (12.80 - 13.16)", value=12.9352, format="%.5f", key="wf_lat")
+            wf_lon = st.number_input("Longitude (77.44 - 77.79)", value=77.6245, format="%.5f", key="wf_lon")
 
         e_cat = st.selectbox("Emergency Category", list(ASSESSMENT_CATEGORIES), index=0, key="wf_ecat")
         symptoms = st.multiselect(
-            "Reported Symptoms (Optional — Unknown allowed)",
+            "Reported Symptoms (Optional)",
             ["Chest discomfort", "Difficulty breathing", "Severe bleeding", "Dizziness / slurred speech", "Burn injury", "Loss of consciousness", "Fracture / severe pain", "Unknown"],
             default=[],
             key="wf_symp",
@@ -119,7 +106,6 @@ with tab_workflow:
         wf_hour = c_hr.slider("Dispatch Hour", 0, 23, 18, key="wf_hr")
         wf_weather = c_wx.selectbox("Simulated Weather", sorted(VALID_WEATHER_CONDITIONS), index=0, key="wf_wx")
 
-        # Live transparent rule-based assessment preview
         preview_assess = assess_emergency(
             emergency_category=e_cat,
             reported_symptoms=symptoms,
@@ -132,10 +118,10 @@ with tab_workflow:
         st.info(
             f"**Categorization Preview:** `{preview_assess.urgency_tier}` | "
             f"**Engine Type:** `{preview_assess.mapped_emergency_type}` | "
-            f"**Required Hospital Services:** {', '.join(preview_assess.required_hospital_services)}  \n"
+            f"**Required Services:** {', '.join(preview_assess.required_hospital_services)}  \n"
             f"*{preview_assess.disclaimer}*"
         )
-        dispatch_clicked = st.button("🚀 Dispatch Best Ambulance & Create Mission", type="primary", use_container_width=True)
+        dispatch_clicked = st.button("Dispatch Ambulance & Create Mission", type="primary", use_container_width=True)
 
     try:
         v_wf_lat, v_wf_lon = validate_bengaluru_coordinates(wf_lat, wf_lon)
@@ -168,32 +154,29 @@ with tab_workflow:
             role_label="Dispatcher",
         )
         st.session_state["last_workflow_pkg"] = pkg
-        st.session_state["last_workflow_lat"] = v_wf_lat
-        st.session_state["last_workflow_lon"] = v_wf_lon
 
     with right_w:
         pkg = st.session_state.get("last_workflow_pkg")
         if pkg is None:
-            st.markdown("#### ℹ️ Dispatch Summary Will Appear Here")
+            st.markdown("#### Dispatch Summary")
             st.caption(
-                "Fill out whatever emergency details are known on the left (missing fields default safely to Unknown) "
-                "and click **Dispatch Best Ambulance & Create Mission** to run allocation, top-3 route selection, "
-                "and hospital matching."
+                "Submit the emergency details on the left to allocate an ambulance, generate up to three valid routes, "
+                "and shortlist matched destination hospitals."
             )
-            with st.expander("Rules That Will Evaluate This Emergency"):
+            with st.expander("Evaluated Categorization Rules"):
                 for rule in preview_assess.triggered_rules:
                     st.write(f"- {rule}")
         else:
             st.success(
-                f"**Mission `{pkg.mission_id}` Created (`{pkg.journey_status}`)**  \n"
-                f"**Emergency:** {pkg.assessment.emergency_category} — `{pkg.assessment.urgency_tier}`"
+                f"**Mission `{pkg.mission_id}` (`{pkg.journey_status}`)** — "
+                f"{pkg.assessment.emergency_category} | `{pkg.assessment.urgency_tier}`"
             )
             if pkg.assigned_ambulance:
                 amb = pkg.assigned_ambulance
                 st.success(
-                    f"🚑 **Allocated Ambulance:** `{amb.ambulance_id}` ({amb.call_sign}, {amb.unit_type}) | "
-                    f"**AI Score:** {amb.composite_score_100}/100 | "
-                    f"**Est. Arrival:** {amb.estimated_travel_min:.1f} min ({amb.road_distance_km:.2f} km)"
+                    f"**Allocated Unit:** `{amb.ambulance_id}` ({amb.call_sign}, {amb.unit_type}) | "
+                    f"**Dispatch Score:** {amb.composite_score_100}/100 | "
+                    f"**Est. Travel:** {amb.estimated_travel_min:.1f} min ({amb.road_distance_km:.2f} km)"
                 )
                 wf_expl = generate_grounded_explanation(
                     "dispatch",
@@ -210,7 +193,7 @@ with tab_workflow:
                 st.info(f"**Decision Rationale ({wf_expl['source']}):** {wf_expl['explanation']}")
 
                 if pkg.top_three_routes:
-                    st.markdown("**Top Valid Routes Shared to Driver Assistance:**")
+                    st.markdown("**Valid Route Options Shared to Driver Terminal**")
                     r_df = pd.DataFrame(
                         [
                             {
@@ -226,29 +209,25 @@ with tab_workflow:
                     st.dataframe(r_df, use_container_width=True, hide_index=True)
 
             if pkg.recommended_hospitals:
-                st.markdown("**🏥 Top Recommended Hospitals (Simulated Capacity — Confirm Before Transport):**")
+                st.markdown("**Recommended Destination Hospitals (Simulated Capacity)**")
                 h_choices = {
                     f"#{h.rank} {h.name} | {h.estimated_travel_min:.1f} min | {', '.join(h.relevant_services[:3])} | Sim ER/ICU: {h.simulated_available_er_beds}/{h.simulated_available_icu_beds}": h
                     for h in pkg.recommended_hospitals[:3]
                 }
                 chosen_h_lbl = st.selectbox("Confirm Destination Hospital", list(h_choices.keys()), key="wf_confirm_hosp_sel")
-                if st.button("✅ Confirm Selected Hospital for Mission", key="wf_confirm_hosp_btn"):
+                if st.button("Confirm Hospital Selection", key="wf_confirm_hosp_btn"):
                     h_obj = h_choices[chosen_h_lbl]
                     confirm_hospital_for_mission(pkg.mission_id, h_obj.hospital_id, role_label="Dispatcher")
                     st.success(f"Confirmed **{h_obj.name}** for mission `{pkg.mission_id}`.")
 
-
-# =====================================================================
-# TAB 2: Quick Single-Incident Simulation Preview (Existing Feature)
-# =====================================================================
 with tab_single:
     left, right = st.columns([1, 2])
     with left:
-        st.subheader("📍 Incident Parameters")
-        mode = st.radio("Incident Source", ["Pick from Active Incidents", "Enter Custom Location"], horizontal=True)
+        st.subheader("Incident Parameters")
+        mode = st.radio("Incident Source", ["Active Simulated Incidents", "Custom Coordinates"], horizontal=True)
         active_inc = ds["emergency_incidents"][ds["emergency_incidents"]["status"] == "active"].reset_index(drop=True)
 
-        if mode == "Pick from Active Incidents" and not active_inc.empty:
+        if mode == "Active Simulated Incidents" and not active_inc.empty:
             inc_opts = {
                 f"{r.incident_id} | P{r.priority} {r.emergency_type} @ {r.area} ({r.zone})": r
                 for r in active_inc.itertuples(index=False)
@@ -266,8 +245,8 @@ with tab_single:
             etype = st.selectbox("Emergency Type", sorted(VALID_EMERGENCY_TYPES))
             prio = st.selectbox("Priority (1=Critical, 3=Standard)", [1, 2, 3], index=0)
 
-        hour = st.slider("🕐 Hour of Emergency", 0, 23, 18, key="disp_hr")
-        weather = st.selectbox("🌦️ Simulated Weather", sorted(VALID_WEATHER_CONDITIONS), key="disp_wx")
+        hour = st.slider("Dispatch Hour", 0, 23, 18, key="disp_hr")
+        weather = st.selectbox("Simulated Weather", sorted(VALID_WEATHER_CONDITIONS), key="disp_wx")
 
     try:
         v_lat, v_lon = validate_bengaluru_coordinates(lat_in, lon_in)
@@ -293,9 +272,9 @@ with tab_single:
         best = ranked[0]
         with right:
             st.success(
-                f"✅ **Best Ambulance:** {best.ambulance_id} ({best.call_sign}, {best.unit_type}) | "
-                f"**AI Score:** {best.composite_score_100}/100 | **Estimated Arrival:** {best.estimated_travel_min:.1f} min "
-                f"({best.road_distance_km:.2f} km away)"
+                f"**Recommended Unit:** {best.ambulance_id} ({best.call_sign}, {best.unit_type}) | "
+                f"**Dispatch Score:** {best.composite_score_100}/100 | **Est. Arrival:** {best.estimated_travel_min:.1f} min "
+                f"({best.road_distance_km:.2f} km)"
             )
             expl = generate_grounded_explanation(
                 "dispatch",
@@ -340,7 +319,7 @@ with tab_single:
             )
             st_folium(fmap, width=None, height=420, returned_objects=[])
 
-        st.subheader("📋 Top 5 Ranked Ambulance Candidates")
+        st.subheader("Top 5 Ranked Ambulance Candidates")
         table_df = pd.DataFrame(
             [
                 {
@@ -361,35 +340,29 @@ with tab_single:
         )
         st.dataframe(table_df, use_container_width=True, hide_index=True)
 
-# =====================================================================
-# TAB 3: Simultaneous Multi-Incident Global Optimization
-# =====================================================================
 with tab_multi:
-    st.subheader("🆘 Multiple Emergencies — Smart Global Assignment (No Double-Assignment)")
-    st.markdown(
-        "Assigns unique ambulances globally across simultaneous emergencies using Hungarian optimization — "
-        "guaranteeing an ambulance cannot be assigned to multiple active incidents."
+    st.subheader("Simultaneous Multi-Incident Global Optimization (Hungarian Matching)")
+    st.caption(
+        "Solves global assignment across simultaneous active emergencies weighted by priority and capability fit, "
+        "guaranteeing zero duplicate unit assignments."
     )
-    n_batch = st.slider("How many simultaneous incidents?", 3, 20, 8)
+    n_batch = st.slider("Simultaneous Active Incidents", 3, 20, 8)
     batch_inc = ds["emergency_incidents"].tail(n_batch).copy()
     multi_assign = dispatcher.allocate_multi_incident(batch_inc, ds["ambulances"])
     assign_df = pd.DataFrame([a.__dict__ for a in multi_assign])
     st.dataframe(assign_df, use_container_width=True, hide_index=True)
 
-# =====================================================================
-# TAB 4: Dispatch Monitoring & Active Missions
-# =====================================================================
 with tab_monitor:
-    st.subheader("📡 Active Missions & Fleet Monitoring")
+    st.subheader("Active Missions & Fleet Availability")
     c_f1, c_f2, c_f3 = st.columns(3)
     amb_df = ds["ambulances"]
-    c_f1.metric("Available Ambulances (Base Fleet)", int((amb_df["status"] == "available").sum()), f"Total: {len(amb_df)}")
-    c_f2.metric("On Mission (Base Snapshot)", int((amb_df["status"] == "on_mission").sum()))
+    c_f1.metric("Available Units (Snapshot)", int((amb_df["status"] == "available").sum()), f"Total: {len(amb_df)}")
+    c_f2.metric("On Mission", int((amb_df["status"] == "on_mission").sum()))
     c_f3.metric("Maintenance", int((amb_df["status"] == "maintenance").sum()))
 
     active_missions = list_missions(active_only=True, limit=50)
     if not active_missions:
-        st.info("No active dispatcher-created missions yet. Create one in **Report & Dispatch Mission**.")
+        st.info("No active missions in queue. Use the Report & Dispatch Mission tab to create a mission.")
     else:
         mdf = pd.DataFrame(active_missions)[
             [
@@ -407,13 +380,13 @@ with tab_monitor:
         ]
         st.dataframe(mdf, use_container_width=True, hide_index=True)
 
-        sel_m = st.selectbox("Manage Active Mission Status", [m["mission_id"] for m in active_missions], key="mon_sel_m")
+        sel_m = st.selectbox("Select Active Mission", [m["mission_id"] for m in active_missions], key="mon_sel_m")
         c_s1, c_s2 = st.columns(2)
-        if c_s1.button("Mark Completed (Release Ambulance)", key="mon_comp_btn"):
+        if c_s1.button("Mark Completed (Release Unit)", key="mon_comp_btn"):
             advance_mission_journey(sel_m, "Completed", notes="Completed from Dispatch Monitor")
-            st.success(f"Mission `{sel_m}` marked Completed and ambulance released.")
+            st.success(f"Mission `{sel_m}` marked Completed and unit released.")
             st.rerun()
-        if c_s2.button("Mark Cancelled (Release Ambulance)", key="mon_canc_btn"):
+        if c_s2.button("Mark Cancelled (Release Unit)", key="mon_canc_btn"):
             advance_mission_journey(sel_m, "Cancelled", notes="Cancelled from Dispatch Monitor")
-            st.warning(f"Mission `{sel_m}` marked Cancelled and ambulance released.")
+            st.warning(f"Mission `{sel_m}` marked Cancelled and unit released.")
             st.rerun()

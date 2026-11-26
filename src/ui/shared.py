@@ -16,34 +16,42 @@ from src.traffic_prediction.trainer import TrafficPredictor, train_and_evaluate_
 
 
 def apply_custom_theme() -> None:
-    """Apply clean, modern styling without visual clutter."""
+    """Apply clean, theme-adaptive layout and banner styles."""
     st.markdown(
         """
         <style>
         .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
         .sim-banner {
-            background-color: #fff7ed;
-            border-left: 4px solid #ea580c;
-            padding: 0.65rem 1rem;
-            border-radius: 6px;
+            background-color: rgba(217, 119, 6, 0.10);
+            border: 1px solid rgba(217, 119, 6, 0.25);
+            border-left: 3px solid #d97706;
+            padding: 0.6rem 0.95rem;
+            border-radius: 4px;
             margin-bottom: 1rem;
+            font-size: 0.875rem;
+            line-height: 1.45;
+        }
+        .context-strip {
+            background-color: rgba(100, 116, 139, 0.08);
+            border: 1px solid rgba(100, 116, 139, 0.20);
+            border-left: 3px solid #2563eb;
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            margin-bottom: 0.9rem;
             font-size: 0.9rem;
-            color: #7c2d12;
+            line-height: 1.5;
         }
-        .page-intro-box,
-        .page-intro-box h4,
-        .page-intro-box p,
-        .page-intro-box li,
-        .page-intro-box ol,
-        .page-intro-box strong,
-        .page-intro-box em {
-            color: #0f172a !important;
+        .role-card {
+            background-color: rgba(100, 116, 139, 0.08);
+            border: 1px solid rgba(100, 116, 139, 0.25);
+            border-top: 3px solid #2563eb;
+            padding: 1.15rem 1.25rem;
+            border-radius: 6px;
+            min-height: 165px;
+            margin-bottom: 0.6rem;
         }
-        .metric-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 0.85rem 1rem;
+        .role-card.driver {
+            border-top-color: #059669;
         }
         </style>
         """,

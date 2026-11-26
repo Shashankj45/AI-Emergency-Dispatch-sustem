@@ -1,4 +1,4 @@
-"""Page 6: Hospital Recommendation Engine — Travel time, capabilities, simulated capacity."""
+"""Page 7: Hospital Recommendation Engine — Travel time, clinical capabilities, simulated capacity."""
 
 from __future__ import annotations
 
@@ -23,23 +23,13 @@ from src.utils.validators import (
     validate_bengaluru_coordinates,
 )
 
-st.title("🏥 Find the Right Hospital")
-
-st.markdown("""
-<div class="page-intro-box" style="background:#fdf4ff;color:#0f172a;border-left:5px solid #9333ea;padding:0.9rem 1.2rem;border-radius:8px;margin-bottom:0.8rem;">
-<strong>What is this page?</strong><br>
-Given an emergency location, this page finds the most suitable nearby hospital — weighing
-<strong>travel time, medical speciality, and estimated capacity</strong>. It doesn't just find the closest hospital;
-it finds the <em>right</em> one for the patient's condition.
-<br><br>
-<strong>How to use it:</strong> Enter the incident location, choose the emergency type, and the AI will rank hospitals and show the recommended route on the map.
-<br><br>
-⚠️ <em>Hospital capacity shown is <strong>simulated</strong> — always confirm with the hospital directly in a real emergency.</em>
-</div>
-""", unsafe_allow_html=True)
-
+st.title("Hospital Recommendation Engine")
+st.caption(
+    "Ranks Bengaluru hospitals by traffic-adjusted transport time, trauma and specialty capabilities, "
+    "road distance, and simulated ER/ICU capacity."
+)
 render_simulation_banner(
-    "Hospital ER/ICU bed counts are SIMULATED and must not replace medical control confirmation."
+    "Hospital ER/ICU bed counts are SIMULATED and must be confirmed with medical control prior to transport."
 )
 
 ds = get_cached_datasets()
@@ -48,24 +38,24 @@ predictor = get_traffic_predictor()
 
 left, right = st.columns([1, 2])
 with left:
-    st.subheader("📍 Incident Location & Type")
-    lat_in = st.number_input("Incident Latitude", value=12.9591, format="%.5f",
-                              help="Latitude of the emergency location in Bengaluru (12.80–13.16)")
-    lon_in = st.number_input("Incident Longitude", value=77.6974, format="%.5f",
-                              help="Longitude of the emergency location in Bengaluru (77.44–77.79)")
-    etype = st.selectbox("Emergency Type", sorted(VALID_EMERGENCY_TYPES), index=0,
-                          help="The type of emergency determines which hospital speciality is needed")
-    prio = st.selectbox("Priority Level", [1, 2, 3], index=0,
-                         format_func=lambda x: {1: "1 — Critical 🔴", 2: "2 — Urgent 🟡", 3: "3 — Standard 🟢"}[x])
-    hour = st.slider("🕐 Time of Day", 0, 23, 18, help="Affects predicted traffic on the route to hospital")
-    weather = st.selectbox("🌦️ Weather", sorted(VALID_WEATHER_CONDITIONS), index=0)
-    require_er = st.checkbox("Only show hospitals with available ER beds", value=True)
+    st.subheader("Patient & Incident Parameters")
+    lat_in = st.number_input("Incident Latitude (12.80 - 13.16)", value=12.9591, format="%.5f")
+    lon_in = st.number_input("Incident Longitude (77.44 - 77.79)", value=77.6974, format="%.5f")
+    etype = st.selectbox("Emergency Type", sorted(VALID_EMERGENCY_TYPES), index=0)
+    prio = st.selectbox(
+        "Priority Level",
+        [1, 2, 3],
+        index=0,
+        format_func=lambda x: {1: "1 - Critical", 2: "2 - Urgent", 3: "3 - Standard"}[x],
+    )
+    hour = st.slider("Hour of Day", 0, 23, 18)
+    weather = st.selectbox("Simulated Weather", sorted(VALID_WEATHER_CONDITIONS), index=0)
+    require_er = st.checkbox("Require Simulated ER Beds > 0", value=True)
 
-    with st.expander("⚙️ Advanced: Adjust Recommendation Criteria"):
-        st.caption("Change how much weight the AI gives to each factor when ranking hospitals.")
+    with st.expander("Decision Criteria Weights"):
         w_time = st.slider("Travel Time Weight", 0.1, 0.8, 0.40, 0.05)
-        w_cap = st.slider("Medical Capability Weight", 0.1, 0.8, 0.30, 0.05)
-        w_beds = st.slider("Bed Availability Weight", 0.0, 0.6, 0.20, 0.05)
+        w_cap = st.slider("Clinical Capability Weight", 0.1, 0.8, 0.30, 0.05)
+        w_beds = st.slider("Simulated Capacity Weight", 0.0, 0.6, 0.20, 0.05)
         w_dist = st.slider("Distance Weight", 0.0, 0.5, 0.10, 0.05)
 
 try:
@@ -96,8 +86,8 @@ else:
     top = recs[0]
     with right:
         st.success(
-            f"✅ **Best Hospital:** {top.name} ({top.area}) | **AI Score:** {top.composite_score_100}/100 | "
-            f"**Estimated Arrival:** {top.estimated_travel_min:.1f} min ({top.road_distance_km:.2f} km away)"
+            f"**Top Recommendation:** {top.name} ({top.area}) | **Score:** {top.composite_score_100}/100 | "
+            f"**Est. Travel:** {top.estimated_travel_min:.1f} min ({top.road_distance_km:.2f} km)"
         )
         expl = generate_grounded_explanation(
             "hospital",
@@ -137,8 +127,7 @@ else:
         )
         st_folium(fmap, width=None, height=430, returned_objects=[])
 
-    st.subheader("🏥 All Ranked Hospitals")
-    st.caption("Hospitals are ranked by the AI based on travel time, medical capability, and estimated bed availability.")
+    st.subheader("Ranked Hospital Candidates (Simulated Capacity)")
     rec_df = pd.DataFrame(
         [
             {
